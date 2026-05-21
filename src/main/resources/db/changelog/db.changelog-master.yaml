@@ -1,0 +1,126 @@
+# Liquibase-миграции схемы базы данных.
+# Описывает создание таблиц, индексов и ограничений проекта.
+
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-subscriptions
+      author: hangulan53
+      changes:
+        - createTable:
+            tableName: subscriptions
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_subscriptions
+                    nullable: false
+              - column:
+                  name: user_name
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: service_name
+                  type: varchar(128)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(32)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: start_date
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: end_date
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: cost
+                  type: numeric(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+                  constraints:
+                    nullable: false
+        - sql:
+            sql: ALTER TABLE subscriptions ADD CONSTRAINT chk_subscription_cost_positive check (cost >= 0);
+        - createIndex:
+            tableName: subscriptions
+            indexName: idx_subscriptions_user_name
+            columns:
+              - column:
+                  name: user_name
+        - createIndex:
+            tableName: subscriptions
+            indexName: idx_subscriptions_service_name
+            columns:
+              - column:
+                  name: service_name
+        - createIndex:
+            tableName: subscriptions
+            indexName: idx_subscriptions_status
+            columns:
+              - column:
+                  name: status
+
+  - changeSet:
+      id: 002-create-subscription-status-history
+      author: hangulan53
+      changes:
+        - createTable:
+            tableName: subscription_status_history
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_subscription_status_history
+                    nullable: false
+              - column:
+                  name: subscription_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: old_status
+                  type: varchar(32)
+              - column:
+                  name: new_status
+                  type: varchar(32)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: changed_at
+                  type: timestamp
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: subscription_status_history
+            baseColumnNames: subscription_id
+            referencedTableName: subscriptions
+            referencedColumnNames: id
+            constraintName: fk_subscription_status_history_subscription
+            onDelete: CASCADE
+        - createIndex:
+            tableName: subscription_status_history
+            indexName: idx_status_history_subscription_id
+            columns:
+              - column:
+                  name: subscription_id

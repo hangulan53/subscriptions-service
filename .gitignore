@@ -1,0 +1,19 @@
+.gradle/
+build/
+.kotlin/
+
+.idea/
+*.iml
+out/
+
+*.log
+.DS_Store
+Thumbs.db
+.env
+*.env
+application-local.yml
+application-local.yaml
+HELP.md
+
+# Keep Gradle Wrapper jar
+!gradle/wrapper/gradle-wrapper.jar

@@ -1,0 +1,9 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: subscriptions_db
+      POSTGRES_USER: subscriptions_user
+      POSTGRES_PASSWORD: subscriptions_pass
+    ports:
+      - "5432:5432"
